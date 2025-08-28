@@ -149,8 +149,10 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Course</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Duration</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Time</th>
-              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Price</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Customer Price</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Staff Income</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Payment</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Type</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Status</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Actions</th>
             </tr>
@@ -209,6 +211,16 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
                   )}
                 </td>
                 <td className="py-4 px-2">
+                  <div className="text-blue-600 dark:text-blue-400 font-semibold">
+                    <div>RM{(record.staffIncome || 0).toFixed(2)}</div>
+                    {record.staffType === "freelancer" && record.cashPayout && record.cashPayout > 0 && (
+                      <div className="text-xs text-red-600 dark:text-red-400">
+                        💰 Cash paid
+                      </div>
+                    )}
+                  </div>
+                </td>
+                <td className="py-4 px-2">
                   {editingPaymentId === record.id ? (
                     <Select
                       value={tempPaymentMethod}
@@ -229,6 +241,18 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
                       {record.paymentMethod}
                     </div>
                   )}
+                </td>
+                <td className="py-4 px-2">
+                  <Badge 
+                    variant={record.staffType === "freelancer" ? "outline" : "secondary"}
+                    className={`text-xs ${
+                      record.staffType === "freelancer" 
+                        ? "border-purple-300 text-purple-700 dark:border-purple-600 dark:text-purple-300"
+                        : "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300"
+                    }`}
+                  >
+                    {record.staffType === "freelancer" ? "Freelancer" : "Regular"}
+                  </Badge>
                 </td>
                 <td className="py-4 px-2">
                   <Badge 

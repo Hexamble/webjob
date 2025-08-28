@@ -10,9 +10,18 @@ export interface PaymentBreakdown {
   qrCode: number;
 }
 
+export interface StaffBreakdown {
+  regularStaffIncome: number;
+  freelancerIncome: number;
+  totalCashPayouts: number;
+  regularStaffCount: number;
+  freelancerCount: number;
+}
+
 export interface SettlementData {
   totalCustomers: number;
   totalSales: number;
   paymentBreakdown: PaymentBreakdown;
+  staffBreakdown?: StaffBreakdown;
   date: string;
 }

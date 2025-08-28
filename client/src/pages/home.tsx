@@ -25,12 +25,14 @@ export default function Home() {
     
     // Update settlement data
     const paymentBreakdown = massageRecordStorage.getTodayPaymentBreakdown();
+    const staffBreakdown = massageRecordStorage.getTodayStaffBreakdown();
     const totalSales = massageRecordStorage.getTodayTotalSales();
     
     setSettlementData({
       totalCustomers: records.length,
       totalSales,
       paymentBreakdown,
+      staffBreakdown,
       date: new Date().toISOString().split('T')[0]
     });
   };

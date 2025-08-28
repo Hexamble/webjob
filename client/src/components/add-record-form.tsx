@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { insertMassageRecordSchema, courseNames, predefinedMasseurs, shops } from "@shared/schema";
-import { calculatePrice, calculateEndTime } from "@/lib/pricing";
+import { calculatePrice, calculateEndTime, calculateStaffIncome, calculateFreelancerIncome } from "@/lib/pricing";
 import { massageRecordStorage } from "@/lib/storage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,7 +43,8 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
       startTime: "",
       paymentMethod: "Cash",
       date: new Date().toISOString().split('T')[0],
-      shop: shops[0]
+      shop: shops[0],
+      staffType: "regular"
     }
   });
 
@@ -56,6 +57,10 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
 
   const calculatedEndTime = calculateEndTime(startTime, selectedDuration);
   const calculatedPrice = calculatePrice(selectedDuration, selectedCourse);
+  const staffType = form.watch("staffType") || "regular";
+  const calculatedStaffIncome = staffType === "freelancer" 
+    ? calculateFreelancerIncome(selectedDuration, selectedCourse)
+    : calculateStaffIncome(selectedDuration, selectedCourse);
 
   const onSubmit = (data: any) => {
     try {
@@ -86,7 +91,8 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
         startTime: data.startTime,
         paymentMethod: data.paymentMethod,
         date: data.date,
-        shop: data.shop
+        shop: data.shop,
+        staffType: data.staffType
       });
 
       toast({
@@ -103,7 +109,8 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
         startTime: "",
         paymentMethod: "Cash",
         date: new Date().toISOString().split('T')[0],
-        shop: shops[0]
+        shop: shops[0],
+        staffType: "regular"
       });
       setSelectedDuration("");
       setSelectedCourse("");
@@ -162,6 +169,29 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
                             {shop}
                           </SelectItem>
                         ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              {/* Staff Type Selection */}
+              <FormField
+                control={form.control}
+                name="staffType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Staff Type</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-staff-type" className="h-12">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="regular">Regular Staff</SelectItem>
+                        <SelectItem value="freelancer">Freelancer</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -315,7 +345,7 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
             </div>
 
             {/* Auto-calculated fields */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-muted rounded-lg p-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-muted rounded-lg p-4">
               <div>
                 <Label className="text-sm text-muted-foreground">End Time</Label>
                 <div data-testid="text-end-time" className="text-lg font-semibold text-foreground">
@@ -323,10 +353,23 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
                 </div>
               </div>
               <div>
-                <Label className="text-sm text-muted-foreground">Price</Label>
+                <Label className="text-sm text-muted-foreground">Customer Price</Label>
                 <div data-testid="text-price" className="text-lg font-semibold text-green-600 dark:text-green-400">
                   RM {calculatedPrice || "--"}
                 </div>
+              </div>
+              <div>
+                <Label className="text-sm text-muted-foreground">
+                  {staffType === "freelancer" ? "Freelancer Income" : "Staff Income"}
+                </Label>
+                <div data-testid="text-staff-income" className="text-lg font-semibold text-blue-600 dark:text-blue-400">
+                  RM {calculatedStaffIncome || "--"}
+                </div>
+                {staffType === "freelancer" && calculatedStaffIncome > 0 && (
+                  <div className="text-xs text-red-600 dark:text-red-400">
+                    💰 Pay cash now!
+                  </div>
+                )}
               </div>
               <FormField
                 control={form.control}

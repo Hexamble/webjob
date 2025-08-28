@@ -1,8 +1,25 @@
 import { PricingMatrix } from "@/types/massage-record";
 
+// Customer service prices (what customers pay)
 export const pricingMatrix: PricingMatrix = {
   "30": {
-    FR: 13, HS: 13, FNS: 13, BMT: 13, BAT: 13, DTM: 13, THC: 13, HOM: 13, PBA: 13, PBAC: 13
+    FR: 35, HS: 37, FNS: 40, BMT: 40, BAT: 45, DTM: 49, THC: 55, HOM: 57, PBA: 0, PBAC: 0
+  },
+  "60": {
+    FR: 70, HS: 75, FNS: 80, BMT: 80, BAT: 90, DTM: 98, THC: 110, HOM: 115, PBA: 0, PBAC: 0
+  },
+  "90": {
+    FR: 100, HS: 110, FNS: 115, BMT: 115, BAT: 125, DTM: 140, THC: 165, HOM: 170, PBA: 195, PBAC: 210
+  },
+  "120": {
+    FR: 135, HS: 140, FNS: 155, BMT: 155, BAT: 165, DTM: 185, THC: 215, HOM: 220, PBA: 239, PBAC: 250
+  }
+};
+
+// Staff income (regular employees)
+export const staffIncomeMatrix: PricingMatrix = {
+  "30": {
+    FR: 11, HS: 11, FNS: 12, BMT: 12, BAT: 13, DTM: 15, THC: 16, HOM: 17, PBA: 0, PBAC: 0
   },
   "60": {
     FR: 22, HS: 23, FNS: 25, BMT: 25, BAT: 27, DTM: 31, THC: 33, HOM: 34, PBA: 0, PBAC: 0
@@ -15,12 +32,44 @@ export const pricingMatrix: PricingMatrix = {
   }
 };
 
+// Freelancer income (need immediate cash payout)
+export const freelancerIncomeMatrix: PricingMatrix = {
+  "30": {
+    FR: 17, HS: 17, FNS: 19, BMT: 19, BAT: 20, DTM: 21, THC: 0, HOM: 0, PBA: 0, PBAC: 0
+  },
+  "60": {
+    FR: 35, HS: 35, FNS: 38, BMT: 38, BAT: 41, DTM: 43, THC: 0, HOM: 0, PBA: 0, PBAC: 0
+  },
+  "90": {
+    FR: 50, HS: 50, FNS: 55, BMT: 55, BAT: 58, DTM: 60, THC: 0, HOM: 0, PBA: 0, PBAC: 0
+  },
+  "120": {
+    FR: 68, HS: 68, FNS: 74, BMT: 74, BAT: 77, DTM: 79, THC: 0, HOM: 0, PBA: 0, PBAC: 0
+  }
+};
+
 export function calculatePrice(duration: string, course: string): number {
   const durationPrices = pricingMatrix[duration];
   if (!durationPrices) return 0;
   
   const price = durationPrices[course];
   return price !== undefined ? price : 0;
+}
+
+export function calculateStaffIncome(duration: string, course: string): number {
+  const durationPrices = staffIncomeMatrix[duration];
+  if (!durationPrices) return 0;
+  
+  const income = durationPrices[course];
+  return income !== undefined ? income : 0;
+}
+
+export function calculateFreelancerIncome(duration: string, course: string): number {
+  const durationPrices = freelancerIncomeMatrix[duration];
+  if (!durationPrices) return 0;
+  
+  const income = durationPrices[course];
+  return income !== undefined ? income : 0;
 }
 
 export function calculateEndTime(startTime: string, duration: string): string {

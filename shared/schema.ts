@@ -12,7 +12,10 @@ export const massageRecordSchema = z.object({
   date: z.string(),
   timestamp: z.number(),
   shop: z.string(),
-  status: z.enum(["active", "completed"]).default("active")
+  status: z.enum(["active", "completed"]).default("active"),
+  staffType: z.enum(["regular", "freelancer"]).default("regular"),
+  staffIncome: z.number().min(0).default(0),
+  cashPayout: z.number().min(0).default(0)
 });
 
 export const insertMassageRecordSchema = massageRecordSchema.omit({
@@ -20,7 +23,9 @@ export const insertMassageRecordSchema = massageRecordSchema.omit({
   endTime: true,
   price: true,
   timestamp: true,
-  status: true
+  status: true,
+  staffIncome: true,
+  cashPayout: true
 });
 
 export const staffStatusSchema = z.object({
