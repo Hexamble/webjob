@@ -32,7 +32,8 @@ export class MemStorage implements IStorage {
       id,
       endTime: this.calculateEndTime(insertRecord.startTime, insertRecord.duration),
       price: this.calculatePrice(insertRecord.duration, insertRecord.course),
-      timestamp: Date.now()
+      timestamp: Date.now(),
+      status: "active"
     };
     this.records.set(id, record);
     return record;

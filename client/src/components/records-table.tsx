@@ -99,12 +99,14 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
         <table className="w-full">
           <thead>
             <tr className="border-b border-border">
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Shop</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Masseur</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Course</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Duration</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Time</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Price</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Payment</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Status</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Actions</th>
             </tr>
           </thead>
@@ -115,6 +117,11 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
                 data-testid={`row-record-${record.id}`}
                 className="border-b border-border/50 hover:bg-muted/50 transition-colors"
               >
+                <td className="py-4 px-2">
+                  <div data-testid={`text-shop-${record.id}`} className="text-xs text-muted-foreground">
+                    {record.shop?.split(' - ')[0] || 'N/A'}
+                  </div>
+                </td>
                 <td className="py-4 px-2">
                   <div data-testid={`text-masseur-${record.id}`} className="font-medium text-foreground">
                     {record.masseur}
@@ -167,6 +174,15 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
                       {record.paymentMethod}
                     </div>
                   )}
+                </td>
+                <td className="py-4 px-2">
+                  <Badge 
+                    data-testid={`badge-status-${record.id}`}
+                    variant={record.status === "active" ? "default" : "secondary"}
+                    className="text-xs"
+                  >
+                    {record.status === "active" ? "🔴 Active" : "✅ Done"}
+                  </Badge>
                 </td>
                 <td className="py-4 px-2">
                   {editingId === record.id ? (

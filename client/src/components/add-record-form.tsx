@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertMassageRecordSchema, courseNames, predefinedMasseurs } from "@shared/schema";
+import { insertMassageRecordSchema, courseNames, predefinedMasseurs, shops } from "@shared/schema";
 import { calculatePrice, calculateEndTime } from "@/lib/pricing";
 import { massageRecordStorage } from "@/lib/storage";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,8 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
       duration: "",
       startTime: "",
       paymentMethod: "Cash",
-      date: new Date().toISOString().split('T')[0]
+      date: new Date().toISOString().split('T')[0],
+      shop: shops[0]
     }
   });
 
@@ -69,7 +70,8 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
         duration: data.duration,
         startTime: data.startTime,
         paymentMethod: data.paymentMethod,
-        date: data.date
+        date: data.date,
+        shop: data.shop
       });
 
       toast({
@@ -85,7 +87,8 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
         duration: "",
         startTime: "",
         paymentMethod: "Cash",
-        date: new Date().toISOString().split('T')[0]
+        date: new Date().toISOString().split('T')[0],
+        shop: shops[0]
       });
       setSelectedDuration("");
       setSelectedCourse("");
@@ -124,7 +127,32 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
       {isFormVisible && (
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Shop Selection */}
+              <FormField
+                control={form.control}
+                name="shop"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Shop Location</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-shop" className="h-12">
+                          <SelectValue placeholder="Select Shop" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {shops.map((shop) => (
+                          <SelectItem key={shop} value={shop}>
+                            {shop}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               {/* Masseur Selection */}
               <FormField
                 control={form.control}

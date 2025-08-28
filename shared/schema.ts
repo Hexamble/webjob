@@ -10,14 +10,25 @@ export const massageRecordSchema = z.object({
   price: z.number().min(0),
   paymentMethod: z.enum(["Cash", "Credit card", "QR code"]),
   date: z.string(),
-  timestamp: z.number()
+  timestamp: z.number(),
+  shop: z.string(),
+  status: z.enum(["active", "completed"]).default("active")
 });
 
 export const insertMassageRecordSchema = massageRecordSchema.omit({
   id: true,
   endTime: true,
   price: true,
-  timestamp: true
+  timestamp: true,
+  status: true
+});
+
+export const staffStatusSchema = z.object({
+  name: z.string(),
+  status: z.enum(["available", "busy", "break"]),
+  shop: z.string(),
+  currentSessionId: z.string().optional(),
+  sessionEndTime: z.string().optional()
 });
 
 export type MassageRecord = z.infer<typeof massageRecordSchema>;
@@ -41,5 +52,17 @@ export const predefinedMasseurs = [
   "Ben Tan", 
   "Catherine Lee",
   "David Kim",
-  "Eva Chen"
+  "Eva Chen",
+  "Sarah Lim",
+  "John Smith",
+  "Lisa Zhang",
+  "Mike Johnson"
 ];
+
+export const shops = [
+  "Shop A - Downtown",
+  "Shop B - Mall", 
+  "Shop C - Airport"
+];
+
+export type StaffStatus = z.infer<typeof staffStatusSchema>;

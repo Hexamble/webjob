@@ -5,6 +5,7 @@ import { SettlementData } from "@/types/massage-record";
 import AddRecordForm from "@/components/add-record-form";
 import RecordsTable from "@/components/records-table";
 import SettlementModal from "@/components/settlement-modal";
+import StaffStatusPanel from "@/components/staff-status-panel";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Calculator } from "lucide-react";
 
@@ -77,7 +78,8 @@ export default function Home() {
       </header>
 
       {/* Main Content */}
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
+      <div className="container mx-auto px-4 py-6 max-w-6xl">
+        <StaffStatusPanel onStaffUpdated={loadTodayRecords} />
         <AddRecordForm onRecordAdded={loadTodayRecords} />
         <RecordsTable records={todayRecords} onRecordUpdated={loadTodayRecords} />
       </div>

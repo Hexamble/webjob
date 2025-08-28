@@ -1,7 +1,8 @@
-import { MassageRecord, InsertMassageRecord } from "@shared/schema";
+import { MassageRecord, InsertMassageRecord, StaffStatus, predefinedMasseurs, shops } from "@shared/schema";
 import { PaymentBreakdown } from "@/types/massage-record";
 
 const STORAGE_KEY = "massage_records";
+const STAFF_STATUS_KEY = "staff_status";
 
 export class MassageRecordStorage {
   private getRecords(): MassageRecord[] {
@@ -29,11 +30,16 @@ export class MassageRecordStorage {
       id: crypto.randomUUID(),
       endTime: this.calculateEndTime(record.startTime, record.duration),
       price: this.calculatePrice(record.duration, record.course),
-      timestamp: Date.now()
+      timestamp: Date.now(),
+      status: "active"
     };
     
     records.push(newRecord);
     this.saveRecords(records);
+    
+    // Update staff status to busy
+    this.updateStaffStatus(record.masseur, "busy", record.shop, newRecord.id, newRecord.endTime);
+    
     return newRecord;
   }
 
@@ -130,6 +136,117 @@ export class MassageRecordStorage {
     
     const price = durationPrices[course];
     return price !== undefined ? price : 0;
+  }
+
+  // Staff Status Management
+  private getStaffStatuses(): StaffStatus[] {
+    try {
+      const data = localStorage.getItem(STAFF_STATUS_KEY);
+      const statuses = data ? JSON.parse(data) : [];
+      
+      // Initialize staff if not exists
+      if (statuses.length === 0) {
+        return this.initializeStaff();
+      }
+      
+      return statuses;
+    } catch (error) {
+      console.error("Error reading staff status:", error);
+      return this.initializeStaff();
+    }
+  }
+
+  private saveStaffStatuses(statuses: StaffStatus[]): void {
+    try {
+      localStorage.setItem(STAFF_STATUS_KEY, JSON.stringify(statuses));
+    } catch (error) {
+      console.error("Error saving staff status:", error);
+    }
+  }
+
+  private initializeStaff(): StaffStatus[] {
+    const initialStatuses: StaffStatus[] = [];
+    
+    predefinedMasseurs.forEach((name, index) => {
+      const shopIndex = index % shops.length;
+      initialStatuses.push({
+        name,
+        status: "available",
+        shop: shops[shopIndex]
+      });
+    });
+    
+    this.saveStaffStatuses(initialStatuses);
+    return initialStatuses;
+  }
+
+  getStaffByShop(shop?: string): StaffStatus[] {
+    const allStaff = this.getStaffStatuses();
+    if (!shop) return allStaff;
+    return allStaff.filter(staff => staff.shop === shop);
+  }
+
+  updateStaffStatus(name: string, status: "available" | "busy" | "break", shop?: string, sessionId?: string, endTime?: string): void {
+    const statuses = this.getStaffStatuses();
+    const staffIndex = statuses.findIndex(s => s.name === name);
+    
+    if (staffIndex !== -1) {
+      statuses[staffIndex].status = status;
+      if (shop) statuses[staffIndex].shop = shop;
+      if (sessionId) statuses[staffIndex].currentSessionId = sessionId;
+      if (endTime) statuses[staffIndex].sessionEndTime = endTime;
+      
+      if (status === "available") {
+        delete statuses[staffIndex].currentSessionId;
+        delete statuses[staffIndex].sessionEndTime;
+      }
+      
+      this.saveStaffStatuses(statuses);
+    }
+  }
+
+  completeSession(recordId: string): void {
+    const records = this.getRecords();
+    const recordIndex = records.findIndex(r => r.id === recordId);
+    
+    if (recordIndex !== -1) {
+      const record = records[recordIndex];
+      records[recordIndex].status = "completed";
+      this.saveRecords(records);
+      
+      // Set staff back to available
+      this.updateStaffStatus(record.masseur, "available");
+    }
+  }
+
+  getActiveRecords(): MassageRecord[] {
+    return this.getRecords().filter(record => record.status === "active");
+  }
+
+  getTodayActiveRecords(): MassageRecord[] {
+    const today = new Date().toDateString();
+    return this.getActiveRecords().filter(record => {
+      const recordDate = new Date(record.date).toDateString();
+      return recordDate === today;
+    });
+  }
+
+  // Auto-complete sessions that have passed their end time
+  autoCompleteExpiredSessions(): void {
+    const now = new Date();
+    const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+    const today = new Date().toDateString();
+    
+    const activeRecords = this.getActiveRecords().filter(record => {
+      const recordDate = new Date(record.date).toDateString();
+      return recordDate === today;
+    });
+    
+    activeRecords.forEach(record => {
+      if (record.endTime && record.endTime <= currentTime) {
+        this.completeSession(record.id);
+      }
+    });
   }
 }
 
