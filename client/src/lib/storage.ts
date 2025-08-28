@@ -63,10 +63,23 @@ export class MassageRecordStorage {
     return this.getRecords();
   }
 
-  deleteRecord(id: string): void {
+  deleteRecord(id: string): boolean {
     const records = this.getRecords();
+    const recordToDelete = records.find(r => r.id === id);
     const filteredRecords = records.filter(record => record.id !== id);
+    
+    if (filteredRecords.length === records.length) {
+      return false; // Record not found
+    }
+    
     this.saveRecords(filteredRecords);
+    
+    // Update staff status if this was an active session
+    if (recordToDelete && recordToDelete.status === "active") {
+      this.updateStaffStatus(recordToDelete.masseur, "Available", recordToDelete.shop);
+    }
+    
+    return true;
   }
 
   updateRecordPaymentMethod(id: string, paymentMethod: "Cash" | "Credit card" | "QR code"): boolean {

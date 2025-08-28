@@ -95,6 +95,60 @@ export default function SettlementModal({ isOpen, onClose, data }: SettlementMod
             </div>
           </div>
 
+          {/* Expenses Breakdown */}
+          {data.expenseBreakdown && data.expenseBreakdown.total > 0 && (
+            <div>
+              <h4 className="font-medium text-foreground mb-3">Cash Expenses</h4>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                      <DollarSign className="w-4 h-4 text-white" />
+                    </div>
+                    <div>
+                      <span className="font-medium text-foreground">Total Expenses</span>
+                      <div className="text-xs text-muted-foreground">
+                        {Object.keys(data.expenseBreakdown.byCategory).length} categories
+                      </div>
+                    </div>
+                  </div>
+                  <span className="font-semibold text-red-600 dark:text-red-400">
+                    -RM{data.expenseBreakdown.total.toFixed(2)}
+                  </span>
+                </div>
+                
+                {/* Category breakdown */}
+                {Object.entries(data.expenseBreakdown.byCategory).map(([category, amount]) => (
+                  <div key={category} className="flex items-center justify-between p-2 bg-red-25 dark:bg-red-900/10 rounded ml-4">
+                    <span className="text-sm text-muted-foreground">{category}</span>
+                    <span className="text-sm font-medium text-red-600 dark:text-red-400">
+                      -RM{(amount as number).toFixed(2)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Net Cash */}
+          {data.netCash !== undefined && (
+            <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+              <div className="flex items-center justify-between">
+                <h4 className="font-medium text-foreground">Net Cash (After Expenses)</h4>
+                <span className={`text-xl font-bold ${
+                  data.netCash >= 0 
+                    ? 'text-green-600 dark:text-green-400' 
+                    : 'text-red-600 dark:text-red-400'
+                }`}>
+                  RM{data.netCash.toFixed(2)}
+                </span>
+              </div>
+              <div className="text-sm text-muted-foreground mt-1">
+                Cash sales: RM{data.paymentBreakdown.cash.toFixed(2)} - Expenses: RM{(data.expenseBreakdown?.total || 0).toFixed(2)}
+              </div>
+            </div>
+          )}
+
           {/* Staff Income Breakdown */}
           {(data.staffBreakdown?.regularStaffIncome || data.staffBreakdown?.freelancerIncome) && (
             <div>

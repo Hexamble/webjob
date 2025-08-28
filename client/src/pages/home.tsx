@@ -6,12 +6,14 @@ import AddRecordForm from "@/components/add-record-form";
 import RecordsTable from "@/components/records-table";
 import SettlementModal from "@/components/settlement-modal";
 import StaffStatusPanel from "@/components/staff-status-panel";
+import ExpenseModal from "@/components/expense-modal";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Calculator } from "lucide-react";
 
 export default function Home() {
   const [todayRecords, setTodayRecords] = useState<MassageRecord[]>([]);
   const [isSettlementOpen, setIsSettlementOpen] = useState(false);
+  const [isExpenseOpen, setIsExpenseOpen] = useState(false);
   const [settlementData, setSettlementData] = useState<SettlementData>({
     totalCustomers: 0,
     totalSales: 0,
@@ -28,11 +30,29 @@ export default function Home() {
     const staffBreakdown = massageRecordStorage.getTodayStaffBreakdown();
     const totalSales = massageRecordStorage.getTodayTotalSales();
     
+    // Load expenses
+    const expenseData = localStorage.getItem("massage-expenses");
+    const allExpenses = expenseData ? JSON.parse(expenseData) : [];
+    const today = new Date().toISOString().split('T')[0];
+    const todayExpenses = allExpenses.filter((expense: any) => expense.date === today);
+    
+    const expenseBreakdown = {
+      total: todayExpenses.reduce((sum: number, expense: any) => sum + expense.amount, 0),
+      byCategory: todayExpenses.reduce((breakdown: any, expense: any) => {
+        breakdown[expense.category] = (breakdown[expense.category] || 0) + expense.amount;
+        return breakdown;
+      }, {})
+    };
+    
+    const netCash = paymentBreakdown.cash - expenseBreakdown.total;
+    
     setSettlementData({
       totalCustomers: records.length,
       totalSales,
       paymentBreakdown,
       staffBreakdown,
+      expenseBreakdown,
+      netCash,
       date: new Date().toISOString().split('T')[0]
     });
   };
@@ -71,6 +91,7 @@ export default function Home() {
               <Button
                 variant="outline"
                 size="sm"
+                onClick={() => setIsExpenseOpen(true)}
                 className="text-red-600 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-600 dark:hover:bg-red-900/20"
               >
                 💰 Add Expense
@@ -100,6 +121,12 @@ export default function Home() {
         isOpen={isSettlementOpen}
         onClose={() => setIsSettlementOpen(false)}
         data={settlementData}
+      />
+      
+      <ExpenseModal
+        isOpen={isExpenseOpen}
+        onClose={() => setIsExpenseOpen(false)}
+        onExpenseAdded={loadTodayRecords}
       />
     </div>
   );
