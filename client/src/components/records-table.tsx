@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { massageRecordStorage } from "@/lib/storage";
 import { useToast } from "@/hooks/use-toast";
-import { CreditCard, QrCode, Banknote, Users, CalendarDays, Edit, Check, X } from "lucide-react";
+import { CreditCard, QrCode, Banknote, Users, CalendarDays, Edit, Check, X, DollarSign } from "lucide-react";
 
 interface RecordsTableProps {
   records: MassageRecord[];
@@ -13,12 +13,20 @@ interface RecordsTableProps {
 }
 
 export default function RecordsTable({ records, onRecordUpdated }: RecordsTableProps) {
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingPaymentId, setEditingPaymentId] = useState<string | null>(null);
+  const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [tempPaymentMethod, setTempPaymentMethod] = useState<string>("");
+  const [tempPrice, setTempPrice] = useState<string>("");
   const { toast } = useToast();
+  
   const handleEditPayment = (recordId: string, currentMethod: string) => {
-    setEditingId(recordId);
+    setEditingPaymentId(recordId);
     setTempPaymentMethod(currentMethod);
+  };
+
+  const handleEditPrice = (recordId: string, currentPrice: number) => {
+    setEditingPriceId(recordId);
+    setTempPrice(currentPrice.toString());
   };
 
   const handleSavePayment = (recordId: string) => {
@@ -41,13 +49,50 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
       });
     }
     
-    setEditingId(null);
+    setEditingPaymentId(null);
     setTempPaymentMethod("");
   };
 
-  const handleCancelEdit = () => {
-    setEditingId(null);
+  const handleSavePrice = (recordId: string) => {
+    const price = parseFloat(tempPrice);
+    
+    if (isNaN(price) || price < 0) {
+      toast({
+        title: "Error",
+        description: "Please enter a valid price",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    const success = massageRecordStorage.updateRecordPrice(recordId, price);
+    
+    if (success) {
+      toast({
+        title: "Price Updated",
+        description: "Price has been successfully updated",
+      });
+      onRecordUpdated();
+    } else {
+      toast({
+        title: "Error", 
+        description: "Failed to update price",
+        variant: "destructive"
+      });
+    }
+    
+    setEditingPriceId(null);
+    setTempPrice("");
+  };
+
+  const handleCancelPaymentEdit = () => {
+    setEditingPaymentId(null);
     setTempPaymentMethod("");
+  };
+
+  const handleCancelPriceEdit = () => {
+    setEditingPriceId(null);
+    setTempPrice("");
   };
 
   const getPaymentIcon = (method: string) => {
@@ -147,27 +192,37 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
                   </div>
                 </td>
                 <td className="py-4 px-2">
-                  <div data-testid={`text-price-${record.id}`} className="font-semibold text-green-600 dark:text-green-400">
-                    RM{record.price}
-                  </div>
+                  {editingPriceId === record.id ? (
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={tempPrice}
+                      onChange={(e) => setTempPrice(e.target.value)}
+                      className="w-20 h-8 px-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-primary bg-background text-foreground"
+                      data-testid={`input-price-${record.id}`}
+                    />
+                  ) : (
+                    <div data-testid={`text-price-${record.id}`} className="font-semibold text-green-600 dark:text-green-400">
+                      RM{record.price}
+                    </div>
+                  )}
                 </td>
                 <td className="py-4 px-2">
-                  {editingId === record.id ? (
-                    <div className="flex items-center space-x-2">
-                      <Select
-                        value={tempPaymentMethod}
-                        onValueChange={setTempPaymentMethod}
-                      >
-                        <SelectTrigger className="w-32 h-8">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Cash">Cash</SelectItem>
-                          <SelectItem value="Credit card">Credit Card</SelectItem>
-                          <SelectItem value="QR code">QR Code</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                  {editingPaymentId === record.id ? (
+                    <Select
+                      value={tempPaymentMethod}
+                      onValueChange={setTempPaymentMethod}
+                    >
+                      <SelectTrigger className="w-32 h-8">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Cash">Cash</SelectItem>
+                        <SelectItem value="Credit card">Credit Card</SelectItem>
+                        <SelectItem value="QR code">QR Code</SelectItem>
+                      </SelectContent>
+                    </Select>
                   ) : (
                     <div data-testid={`text-payment-${record.id}`} className="text-sm text-foreground flex items-center">
                       {getPaymentIcon(record.paymentMethod)}
@@ -185,38 +240,77 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
                   </Badge>
                 </td>
                 <td className="py-4 px-2">
-                  {editingId === record.id ? (
-                    <div className="flex items-center space-x-1">
+                  <div className="flex items-center space-x-1">
+                    {/* Payment Edit Controls */}
+                    {editingPaymentId === record.id ? (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 w-8 p-0"
+                          onClick={() => handleSavePayment(record.id)}
+                          data-testid={`button-save-payment-${record.id}`}
+                        >
+                          <Check className="w-4 h-4 text-green-600" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 w-8 p-0"
+                          onClick={handleCancelPaymentEdit}
+                          data-testid={`button-cancel-payment-${record.id}`}
+                        >
+                          <X className="w-4 h-4 text-red-600" />
+                        </Button>
+                      </>
+                    ) : (
                       <Button
                         size="sm"
                         variant="ghost"
                         className="h-8 w-8 p-0"
-                        onClick={() => handleSavePayment(record.id)}
-                        data-testid={`button-save-${record.id}`}
+                        onClick={() => handleEditPayment(record.id, record.paymentMethod)}
+                        data-testid={`button-edit-payment-${record.id}`}
+                        title="Edit Payment Method"
                       >
-                        <Check className="w-4 h-4 text-green-600" />
+                        <CreditCard className="w-4 h-4 text-muted-foreground" />
                       </Button>
+                    )}
+                    
+                    {/* Price Edit Controls */}
+                    {editingPriceId === record.id ? (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 w-8 p-0"
+                          onClick={() => handleSavePrice(record.id)}
+                          data-testid={`button-save-price-${record.id}`}
+                        >
+                          <Check className="w-4 h-4 text-green-600" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 w-8 p-0"
+                          onClick={handleCancelPriceEdit}
+                          data-testid={`button-cancel-price-${record.id}`}
+                        >
+                          <X className="w-4 h-4 text-red-600" />
+                        </Button>
+                      </>
+                    ) : (
                       <Button
                         size="sm"
                         variant="ghost"
                         className="h-8 w-8 p-0"
-                        onClick={handleCancelEdit}
-                        data-testid={`button-cancel-${record.id}`}
+                        onClick={() => handleEditPrice(record.id, record.price)}
+                        data-testid={`button-edit-price-${record.id}`}
+                        title="Edit Price"
                       >
-                        <X className="w-4 h-4 text-red-600" />
+                        <DollarSign className="w-4 h-4 text-muted-foreground" />
                       </Button>
-                    </div>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-8 w-8 p-0"
-                      onClick={() => handleEditPayment(record.id, record.paymentMethod)}
-                      data-testid={`button-edit-${record.id}`}
-                    >
-                      <Edit className="w-4 h-4 text-muted-foreground" />
-                    </Button>
-                  )}
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

@@ -58,9 +58,6 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
   const calculatedPrice = calculatePrice(selectedDuration, selectedCourse);
 
   const onSubmit = (data: any) => {
-    console.log('Form submitted with data:', data);
-    console.log('Form errors:', form.formState.errors);
-    
     try {
       const masseur = data.masseur === "other" ? data.customMasseur : data.masseur;
       
@@ -82,7 +79,7 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
         return;
       }
 
-      console.log('Adding record:', {
+      massageRecordStorage.addRecord({
         masseur,
         course: data.course,
         duration: data.duration,
@@ -91,18 +88,6 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
         date: data.date,
         shop: data.shop
       });
-      
-      const newRecord = massageRecordStorage.addRecord({
-        masseur,
-        course: data.course,
-        duration: data.duration,
-        startTime: data.startTime,
-        paymentMethod: data.paymentMethod,
-        date: data.date,
-        shop: data.shop
-      });
-      
-      console.log('Record added:', newRecord);
 
       toast({
         title: "Record Added",
@@ -132,7 +117,6 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
 
       onRecordAdded();
     } catch (error) {
-      console.error('Error adding record:', error);
       toast({
         title: "Error",
         description: "Failed to add record. Please try again.",
@@ -372,11 +356,6 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
               type="submit"
               data-testid="button-add-record"
               className="w-full h-12 text-lg font-semibold"
-              onClick={() => {
-                console.log('Add Record button clicked');
-                console.log('Current form values:', form.getValues());
-                console.log('Form errors:', form.formState.errors);
-              }}
             >
               <Plus className="w-5 h-5 mr-2" />
               Add Record

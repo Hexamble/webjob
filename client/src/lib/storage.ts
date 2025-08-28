@@ -76,6 +76,19 @@ export class MassageRecordStorage {
     return true;
   }
 
+  updateRecordPrice(id: string, price: number): boolean {
+    const records = this.getRecords();
+    const recordIndex = records.findIndex(record => record.id === id);
+    
+    if (recordIndex === -1) {
+      return false;
+    }
+    
+    records[recordIndex].price = price;
+    this.saveRecords(records);
+    return true;
+  }
+
   getTodayPaymentBreakdown(): PaymentBreakdown {
     const todayRecords = this.getTodayRecords();
     
