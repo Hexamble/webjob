@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { insertMassageRecordSchema, courseNames, predefinedMasseurs, shops } from "@shared/schema";
 import { calculatePrice, calculateEndTime } from "@/lib/pricing";
 import { massageRecordStorage } from "@/lib/storage";
@@ -25,10 +26,14 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
   const [showCustomMasseur, setShowCustomMasseur] = useState(false);
   const { toast } = useToast();
 
+  // Create a custom form schema that makes customMasseur truly optional
+  const formSchema = insertMassageRecordSchema.omit({ masseur: true }).extend({
+    masseur: z.string().optional(),
+    customMasseur: z.string().optional()
+  });
+
   const form = useForm({
-    resolver: zodResolver(insertMassageRecordSchema.extend({
-      customMasseur: insertMassageRecordSchema.shape.masseur.optional()
-    })),
+    resolver: zodResolver(formSchema),
     mode: "onChange",
     defaultValues: {
       masseur: "",
