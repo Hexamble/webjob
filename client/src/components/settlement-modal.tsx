@@ -43,7 +43,7 @@ export default function SettlementModal({ isOpen, onClose, data }: SettlementMod
               </div>
             </div>
             <div className="bg-muted rounded-lg p-4 text-center">
-              <div data-testid="text-total-sales" className="text-2xl font-bold text-accent">
+              <div data-testid="text-total-sales" className="text-2xl font-bold text-green-600 dark:text-green-400">
                 RM{data.totalSales}
               </div>
               <div className="text-sm text-muted-foreground flex items-center justify-center mt-1">

@@ -140,7 +140,7 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
                   </div>
                 </td>
                 <td className="py-4 px-2">
-                  <div data-testid={`text-price-${record.id}`} className="font-semibold text-accent">
+                  <div data-testid={`text-price-${record.id}`} className="font-semibold text-green-600 dark:text-green-400">
                     RM{record.price}
                   </div>
                 </td>

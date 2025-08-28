@@ -281,7 +281,7 @@ export default function AddRecordForm({ onRecordAdded }: AddRecordFormProps) {
               </div>
               <div>
                 <Label className="text-sm text-muted-foreground">Price</Label>
-                <div data-testid="text-price" className="text-lg font-semibold text-accent">
+                <div data-testid="text-price" className="text-lg font-semibold text-green-600 dark:text-green-400">
                   RM {calculatedPrice || "--"}
                 </div>
               </div>
