@@ -1,0 +1,93 @@
+import { useState, useEffect } from "react";
+import { massageRecordStorage } from "@/lib/storage";
+import { MassageRecord } from "@shared/schema";
+import { SettlementData } from "@/types/massage-record";
+import AddRecordForm from "@/components/add-record-form";
+import RecordsTable from "@/components/records-table";
+import SettlementModal from "@/components/settlement-modal";
+import { Button } from "@/components/ui/button";
+import { Sparkles, Calculator } from "lucide-react";
+
+export default function Home() {
+  const [todayRecords, setTodayRecords] = useState<MassageRecord[]>([]);
+  const [isSettlementOpen, setIsSettlementOpen] = useState(false);
+  const [settlementData, setSettlementData] = useState<SettlementData>({
+    totalCustomers: 0,
+    totalSales: 0,
+    paymentBreakdown: { cash: 0, creditCard: 0, qrCode: 0 },
+    date: new Date().toISOString().split('T')[0]
+  });
+
+  const loadTodayRecords = () => {
+    const records = massageRecordStorage.getTodayRecords();
+    setTodayRecords(records);
+    
+    // Update settlement data
+    const paymentBreakdown = massageRecordStorage.getTodayPaymentBreakdown();
+    const totalSales = massageRecordStorage.getTodayTotalSales();
+    
+    setSettlementData({
+      totalCustomers: records.length,
+      totalSales,
+      paymentBreakdown,
+      date: new Date().toISOString().split('T')[0]
+    });
+  };
+
+  useEffect(() => {
+    loadTodayRecords();
+  }, []);
+
+  const getCurrentDate = () => {
+    const today = new Date();
+    return today.toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-card border-b border-border sticky top-0 z-50 shadow-sm">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-primary-foreground" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-foreground">MassagePro</h1>
+                <p data-testid="text-current-date" className="text-sm text-muted-foreground">
+                  Today: {getCurrentDate()}
+                </p>
+              </div>
+            </div>
+            <Button
+              data-testid="button-settlement"
+              onClick={() => setIsSettlementOpen(true)}
+              className="bg-accent text-accent-foreground hover:bg-accent/90"
+            >
+              <Calculator className="w-4 h-4 mr-2" />
+              Settlement
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="container mx-auto px-4 py-6 max-w-4xl">
+        <AddRecordForm onRecordAdded={loadTodayRecords} />
+        <RecordsTable records={todayRecords} />
+      </div>
+
+      {/* Settlement Modal */}
+      <SettlementModal
+        isOpen={isSettlementOpen}
+        onClose={() => setIsSettlementOpen(false)}
+        data={settlementData}
+      />
+    </div>
+  );
+}

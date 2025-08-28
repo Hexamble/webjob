@@ -1,0 +1,116 @@
+import { MassageRecord, courseNames } from "@shared/schema";
+import { Badge } from "@/components/ui/badge";
+import { CreditCard, QrCode, Banknote, Users, CalendarDays } from "lucide-react";
+
+interface RecordsTableProps {
+  records: MassageRecord[];
+}
+
+export default function RecordsTable({ records }: RecordsTableProps) {
+  const getPaymentIcon = (method: string) => {
+    switch (method) {
+      case "Cash":
+        return <Banknote className="w-4 h-4 mr-1 text-muted-foreground" />;
+      case "Credit card":
+        return <CreditCard className="w-4 h-4 mr-1 text-muted-foreground" />;
+      case "QR code":
+        return <QrCode className="w-4 h-4 mr-1 text-muted-foreground" />;
+      default:
+        return null;
+    }
+  };
+
+  if (records.length === 0) {
+    return (
+      <div className="bg-card rounded-xl shadow-sm border border-border p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-lg font-semibold text-foreground">Today's Records</h2>
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+            <Users className="w-4 h-4" />
+            <span data-testid="text-record-count">0 customers</span>
+          </div>
+        </div>
+
+        <div className="text-center py-12">
+          <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+            <CalendarDays className="w-8 h-8 text-muted-foreground" />
+          </div>
+          <h3 className="text-lg font-medium text-foreground mb-2">No records yet today</h3>
+          <p className="text-muted-foreground">Add your first massage record to get started.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-card rounded-xl shadow-sm border border-border p-6">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-lg font-semibold text-foreground">Today's Records</h2>
+        <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+          <Users className="w-4 h-4" />
+          <span data-testid="text-record-count">{records.length} customer{records.length !== 1 ? 's' : ''}</span>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Masseur</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Course</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Duration</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Time</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Price</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Payment</th>
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((record) => (
+              <tr 
+                key={record.id} 
+                data-testid={`row-record-${record.id}`}
+                className="border-b border-border/50 hover:bg-muted/50 transition-colors"
+              >
+                <td className="py-4 px-2">
+                  <div data-testid={`text-masseur-${record.id}`} className="font-medium text-foreground">
+                    {record.masseur}
+                  </div>
+                </td>
+                <td className="py-4 px-2">
+                  <Badge 
+                    data-testid={`badge-course-${record.id}`}
+                    variant="secondary" 
+                    className="text-xs"
+                  >
+                    {record.course}
+                  </Badge>
+                </td>
+                <td className="py-4 px-2">
+                  <span data-testid={`text-duration-${record.id}`} className="text-foreground">
+                    {record.duration}m
+                  </span>
+                </td>
+                <td className="py-4 px-2">
+                  <div data-testid={`text-time-${record.id}`} className="text-sm text-foreground">
+                    {record.startTime} - {record.endTime}
+                  </div>
+                </td>
+                <td className="py-4 px-2">
+                  <div data-testid={`text-price-${record.id}`} className="font-semibold text-accent">
+                    RM{record.price}
+                  </div>
+                </td>
+                <td className="py-4 px-2">
+                  <div data-testid={`text-payment-${record.id}`} className="text-sm text-foreground flex items-center">
+                    {getPaymentIcon(record.paymentMethod)}
+                    {record.paymentMethod}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
