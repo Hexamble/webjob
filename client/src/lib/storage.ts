@@ -57,6 +57,19 @@ export class MassageRecordStorage {
     this.saveRecords(filteredRecords);
   }
 
+  updateRecordPaymentMethod(id: string, paymentMethod: "Cash" | "Credit card" | "QR code"): boolean {
+    const records = this.getRecords();
+    const recordIndex = records.findIndex(record => record.id === id);
+    
+    if (recordIndex === -1) {
+      return false;
+    }
+    
+    records[recordIndex].paymentMethod = paymentMethod;
+    this.saveRecords(records);
+    return true;
+  }
+
   getTodayPaymentBreakdown(): PaymentBreakdown {
     const todayRecords = this.getTodayRecords();
     

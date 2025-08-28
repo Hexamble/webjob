@@ -1,12 +1,55 @@
+import { useState } from "react";
 import { MassageRecord, courseNames } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
-import { CreditCard, QrCode, Banknote, Users, CalendarDays } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { massageRecordStorage } from "@/lib/storage";
+import { useToast } from "@/hooks/use-toast";
+import { CreditCard, QrCode, Banknote, Users, CalendarDays, Edit, Check, X } from "lucide-react";
 
 interface RecordsTableProps {
   records: MassageRecord[];
+  onRecordUpdated: () => void;
 }
 
-export default function RecordsTable({ records }: RecordsTableProps) {
+export default function RecordsTable({ records, onRecordUpdated }: RecordsTableProps) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [tempPaymentMethod, setTempPaymentMethod] = useState<string>("");
+  const { toast } = useToast();
+  const handleEditPayment = (recordId: string, currentMethod: string) => {
+    setEditingId(recordId);
+    setTempPaymentMethod(currentMethod);
+  };
+
+  const handleSavePayment = (recordId: string) => {
+    const success = massageRecordStorage.updateRecordPaymentMethod(
+      recordId, 
+      tempPaymentMethod as "Cash" | "Credit card" | "QR code"
+    );
+    
+    if (success) {
+      toast({
+        title: "Payment Updated",
+        description: "Payment method has been successfully updated",
+      });
+      onRecordUpdated();
+    } else {
+      toast({
+        title: "Error", 
+        description: "Failed to update payment method",
+        variant: "destructive"
+      });
+    }
+    
+    setEditingId(null);
+    setTempPaymentMethod("");
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setTempPaymentMethod("");
+  };
+
   const getPaymentIcon = (method: string) => {
     switch (method) {
       case "Cash":
@@ -62,6 +105,7 @@ export default function RecordsTable({ records }: RecordsTableProps) {
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Time</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Price</th>
               <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Payment</th>
+              <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -101,10 +145,62 @@ export default function RecordsTable({ records }: RecordsTableProps) {
                   </div>
                 </td>
                 <td className="py-4 px-2">
-                  <div data-testid={`text-payment-${record.id}`} className="text-sm text-foreground flex items-center">
-                    {getPaymentIcon(record.paymentMethod)}
-                    {record.paymentMethod}
-                  </div>
+                  {editingId === record.id ? (
+                    <div className="flex items-center space-x-2">
+                      <Select
+                        value={tempPaymentMethod}
+                        onValueChange={setTempPaymentMethod}
+                      >
+                        <SelectTrigger className="w-32 h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Cash">Cash</SelectItem>
+                          <SelectItem value="Credit card">Credit Card</SelectItem>
+                          <SelectItem value="QR code">QR Code</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ) : (
+                    <div data-testid={`text-payment-${record.id}`} className="text-sm text-foreground flex items-center">
+                      {getPaymentIcon(record.paymentMethod)}
+                      {record.paymentMethod}
+                    </div>
+                  )}
+                </td>
+                <td className="py-4 px-2">
+                  {editingId === record.id ? (
+                    <div className="flex items-center space-x-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-8 w-8 p-0"
+                        onClick={() => handleSavePayment(record.id)}
+                        data-testid={`button-save-${record.id}`}
+                      >
+                        <Check className="w-4 h-4 text-green-600" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-8 w-8 p-0"
+                        onClick={handleCancelEdit}
+                        data-testid={`button-cancel-${record.id}`}
+                      >
+                        <X className="w-4 h-4 text-red-600" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 w-8 p-0"
+                      onClick={() => handleEditPayment(record.id, record.paymentMethod)}
+                      data-testid={`button-edit-${record.id}`}
+                    >
+                      <Edit className="w-4 h-4 text-muted-foreground" />
+                    </Button>
+                  )}
                 </td>
               </tr>
             ))}

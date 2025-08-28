@@ -79,7 +79,7 @@ export default function Home() {
       {/* Main Content */}
       <div className="container mx-auto px-4 py-6 max-w-4xl">
         <AddRecordForm onRecordAdded={loadTodayRecords} />
-        <RecordsTable records={todayRecords} />
+        <RecordsTable records={todayRecords} onRecordUpdated={loadTodayRecords} />
       </div>
 
       {/* Settlement Modal */}
