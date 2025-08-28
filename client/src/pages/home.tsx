@@ -67,14 +67,23 @@ export default function Home() {
                 </p>
               </div>
             </div>
-            <Button
-              data-testid="button-settlement"
-              onClick={() => setIsSettlementOpen(true)}
-              className="bg-accent text-accent-foreground hover:bg-accent/90"
-            >
-              <Calculator className="w-4 h-4 mr-2" />
-              Settlement
-            </Button>
+            <div className="flex space-x-3">
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-red-600 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-600 dark:hover:bg-red-900/20"
+              >
+                💰 Add Expense
+              </Button>
+              <Button
+                data-testid="button-settlement"
+                onClick={() => setIsSettlementOpen(true)}
+                className="bg-accent text-accent-foreground hover:bg-accent/90"
+              >
+                <Calculator className="w-4 h-4 mr-2" />
+                Settlement
+              </Button>
+            </div>
           </div>
         </div>
       </header>

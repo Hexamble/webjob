@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { massageRecordStorage } from "@/lib/storage";
 import { useToast } from "@/hooks/use-toast";
-import { CreditCard, QrCode, Banknote, Users, CalendarDays, Edit, Check, X, DollarSign } from "lucide-react";
+import { CreditCard, QrCode, Banknote, Users, CalendarDays, Edit, Check, X, DollarSign, Trash2 } from "lucide-react";
 
 interface RecordsTableProps {
   records: MassageRecord[];
@@ -93,6 +93,26 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
   const handleCancelPriceEdit = () => {
     setEditingPriceId(null);
     setTempPrice("");
+  };
+
+  const handleDeleteRecord = (recordId: string, masseurName: string) => {
+    if (window.confirm(`Are you sure you want to delete this record for ${masseurName}? This action cannot be undone.`)) {
+      const success = massageRecordStorage.deleteRecord(recordId);
+      
+      if (success) {
+        toast({
+          title: "Record Deleted",
+          description: "The massage record has been deleted successfully",
+        });
+        onRecordUpdated();
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to delete record",
+          variant: "destructive"
+        });
+      }
+    }
   };
 
   const getPaymentIcon = (method: string) => {
@@ -334,6 +354,18 @@ export default function RecordsTable({ records, onRecordUpdated }: RecordsTableP
                         <DollarSign className="w-4 h-4 text-muted-foreground" />
                       </Button>
                     )}
+                    
+                    {/* Delete Button */}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 w-8 p-0 hover:bg-red-100 dark:hover:bg-red-900/20"
+                      onClick={() => handleDeleteRecord(record.id, record.masseur)}
+                      data-testid={`button-delete-${record.id}`}
+                      title="Delete Record"
+                    >
+                      <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
+                    </Button>
                   </div>
                 </td>
               </tr>

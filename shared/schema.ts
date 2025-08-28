@@ -64,6 +64,25 @@ export const predefinedMasseurs = [
   "Mike Johnson"
 ];
 
+// Expense tracking schema
+export const expenseSchema = z.object({
+  id: z.string(),
+  description: z.string().min(1, "Description is required"),
+  amount: z.number().min(0.01, "Amount must be greater than 0"),
+  category: z.enum(["Grab", "Gas", "Commission", "Staff Meal", "Supplies", "Other"]),
+  date: z.string(),
+  timestamp: z.number(),
+  shop: z.string()
+});
+
+export const insertExpenseSchema = expenseSchema.omit({
+  id: true,
+  timestamp: true
+});
+
+export type Expense = z.infer<typeof expenseSchema>;
+export type InsertExpense = z.infer<typeof insertExpenseSchema>;
+
 export const shops = [
   "Shop A - Downtown",
   "Shop B - Mall", 

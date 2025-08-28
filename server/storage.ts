@@ -53,18 +53,19 @@ export class MemStorage implements IStorage {
   }
 
   private calculatePrice(duration: string, course: string): number {
+    // Customer service prices (what customers pay)
     const pricingMatrix: { [key: string]: { [course: string]: number } } = {
       "30": {
-        FR: 13, HS: 13, FNS: 13, BMT: 13, BAT: 13, DTM: 13, THC: 13, HOM: 13, PBA: 13, PBAC: 13
+        FR: 35, HS: 37, FNS: 40, BMT: 40, BAT: 45, DTM: 49, THC: 55, HOM: 57, PBA: 0, PBAC: 0
       },
       "60": {
-        FR: 22, HS: 23, FNS: 25, BMT: 25, BAT: 27, DTM: 31, THC: 33, HOM: 34, PBA: 0, PBAC: 0
+        FR: 70, HS: 75, FNS: 80, BMT: 80, BAT: 90, DTM: 98, THC: 110, HOM: 115, PBA: 0, PBAC: 0
       },
       "90": {
-        FR: 30, HS: 32, FNS: 34, BMT: 34, BAT: 36, DTM: 41, THC: 48, HOM: 50, PBA: 60, PBAC: 65
+        FR: 100, HS: 110, FNS: 115, BMT: 115, BAT: 125, DTM: 140, THC: 165, HOM: 170, PBA: 195, PBAC: 210
       },
       "120": {
-        FR: 39, HS: 41, FNS: 46, BMT: 46, BAT: 48, DTM: 54, THC: 64, HOM: 66, PBA: 75, PBAC: 80
+        FR: 135, HS: 140, FNS: 155, BMT: 155, BAT: 165, DTM: 185, THC: 215, HOM: 220, PBA: 239, PBAC: 250
       }
     };
 
