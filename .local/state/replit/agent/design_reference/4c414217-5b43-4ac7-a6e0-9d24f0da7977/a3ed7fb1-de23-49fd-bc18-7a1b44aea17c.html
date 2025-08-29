@@ -1,0 +1,635 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Massage Shop Record System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "system-ui", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(221.2 83.2% 53.3%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222.2 84% 4.9%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(142.1 76.2% 36.3%);
+            --accent-foreground: hsl(355.7 100% 97.3%);
+            --destructive: hsl(0 84.2% 60.2%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221.2 83.2% 53.3%);
+            --radius: 8px;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground min-h-screen">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-card border-b border-border sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-spa text-primary-foreground text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-foreground">MassagePro</h1>
+                        <p class="text-sm text-muted-foreground" data-bind="currentDate">Today: Dec 15, 2024</p>
+                    </div>
+                </div>
+                <button id="settlementBtn" class="bg-accent text-accent-foreground px-4 py-2 rounded-lg font-medium text-sm hover:bg-accent/90 transition-colors">
+                    <i class="fas fa-calculator mr-2"></i>
+                    Settlement
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <div class="container mx-auto px-4 py-6 max-w-4xl">
+        <!-- @COMPONENT: AddRecordForm -->
+        <div class="bg-card rounded-xl shadow-sm border border-border p-6 mb-6">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-lg font-semibold text-foreground">Add New Record</h2>
+                <button id="addRecordToggle" class="bg-primary text-primary-foreground w-12 h-12 rounded-full flex items-center justify-center hover:bg-primary/90 transition-all shadow-lg">
+                    <i class="fas fa-plus text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="recordForm" class="space-y-4">
+                <!-- @STATE: isFormVisible:boolean = true -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Masseur Selection -->
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Masseur</label>
+                        <div class="relative">
+                            <select id="masseurSelect" class="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:border-transparent text-base">
+                                <option value="">Select Masseur</option>
+                                <option value="Alice Wong">Alice Wong</option>
+                                <option value="Ben Tan">Ben Tan</option>
+                                <option value="Catherine Lee">Catherine Lee</option>
+                                <option value="David Kim">David Kim</option>
+                                <option value="Eva Chen">Eva Chen</option>
+                                <option value="other">Other (Type below)</option>
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground pointer-events-none"></i>
+                        </div>
+                        <input id="customMasseur" type="text" placeholder="Enter masseur name" class="hidden w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:border-transparent mt-2 text-base">
+                    </div>
+
+                    <!-- Course Type -->
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Massage Course</label>
+                        <div class="relative">
+                            <select id="courseSelect" class="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:border-transparent text-base">
+                                <option value="">Select Course</option>
+                                <option value="FR">FR - Full Relaxation</option>
+                                <option value="HS">HS - Hot Stone</option>
+                                <option value="FNS">FNS - Foot & Shoulder</option>
+                                <option value="BMT">BMT - Body Massage Therapy</option>
+                                <option value="BAT">BAT - Back & Therapy</option>
+                                <option value="DTM">DTM - Deep Tissue Massage</option>
+                                <option value="THC">THC - Thai Traditional</option>
+                                <option value="HOM">HOM - Hot Oil Massage</option>
+                                <option value="PBA">PBA - Prenatal Basic</option>
+                                <option value="PBAC">PBAC - Prenatal Advanced</option>
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Duration -->
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Duration</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button" class="duration-btn px-3 py-3 border-2 border-border rounded-lg text-center hover:border-primary hover:bg-primary/5 transition-all text-sm font-medium" data-duration="30">
+                                30m
+                            </button>
+                            <button type="button" class="duration-btn px-3 py-3 border-2 border-border rounded-lg text-center hover:border-primary hover:bg-primary/5 transition-all text-sm font-medium" data-duration="60">
+                                60m
+                            </button>
+                            <button type="button" class="duration-btn px-3 py-3 border-2 border-border rounded-lg text-center hover:border-primary hover:bg-primary/5 transition-all text-sm font-medium" data-duration="90">
+                                90m
+                            </button>
+                            <button type="button" class="duration-btn px-3 py-3 border-2 border-border rounded-lg text-center hover:border-primary hover:bg-primary/5 transition-all text-sm font-medium" data-duration="120">
+                                120m
+                            </button>
+                        </div>
+                        <input type="hidden" id="durationInput" />
+                    </div>
+
+                    <!-- Start Time -->
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Start Time</label>
+                        <input type="time" id="startTime" class="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:border-transparent text-base">
+                    </div>
+                </div>
+
+                <!-- Auto-calculated fields -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-muted rounded-lg p-4">
+                    <div>
+                        <label class="block text-sm font-medium text-muted-foreground mb-1">End Time</label>
+                        <div id="endTime" class="text-lg font-semibold text-foreground">--:--</div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-muted-foreground mb-1">Price</label>
+                        <div id="calculatedPrice" class="text-lg font-semibold text-accent">RM --</div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Payment Method</label>
+                        <div class="relative">
+                            <select id="paymentMethod" class="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:border-transparent text-sm">
+                                <option value="Cash">Cash</option>
+                                <option value="Credit card">Credit Card</option>
+                                <option value="QR code">QR Code</option>
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-2 top-1/2 transform -translate-y-1/2 text-muted-foreground pointer-events-none text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-primary text-primary-foreground py-4 rounded-lg font-semibold text-lg hover:bg-primary/90 transition-colors shadow-lg">
+                    <i class="fas fa-plus mr-2"></i>
+                    Add Record
+                </button>
+            </form>
+        </div>
+        <!-- @END_COMPONENT: AddRecordForm -->
+
+        <!-- @COMPONENT: TodayRecords -->
+        <div class="bg-card rounded-xl shadow-sm border border-border p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-lg font-semibold text-foreground">Today's Records</h2>
+                <div class="flex items-center space-x-2 text-sm text-muted-foreground">
+                    <i class="fas fa-users"></i>
+                    <span id="recordCount" data-bind="todayRecords.length">5 customers</span>
+                </div>
+            </div>
+
+            <!-- Records Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-border">
+                            <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Masseur</th>
+                            <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Course</th>
+                            <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Duration</th>
+                            <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Time</th>
+                            <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Price</th>
+                            <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Payment</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody">
+                        <!-- @MAP: todayRecords.map(record => ( -->
+                        <tr class="border-b border-border/50 hover:bg-muted/50 transition-colors" data-mock="true">
+                            <td class="py-4 px-2">
+                                <div class="font-medium text-foreground" data-bind="record.masseur">Alice Wong</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm bg-secondary text-secondary-foreground px-2 py-1 rounded inline-block" data-bind="record.course">DTM</div>
+                            </td>
+                            <td class="py-4 px-2 text-foreground" data-bind="record.duration">90m</td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm text-foreground" data-bind="record.startTime + ' - ' + record.endTime">09:00 - 10:30</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="font-semibold text-accent" data-bind="'RM' + record.price">RM41</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm text-foreground flex items-center" data-bind="record.paymentMethod">
+                                    <i class="fas fa-money-bill mr-1 text-muted-foreground"></i>
+                                    Cash
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="border-b border-border/50 hover:bg-muted/50 transition-colors" data-mock="true">
+                            <td class="py-4 px-2">
+                                <div class="font-medium text-foreground">Ben Tan</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm bg-secondary text-secondary-foreground px-2 py-1 rounded inline-block">HS</div>
+                            </td>
+                            <td class="py-4 px-2 text-foreground">60m</td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm text-foreground">10:45 - 11:45</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="font-semibold text-accent">RM23</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm text-foreground flex items-center">
+                                    <i class="fas fa-credit-card mr-1 text-muted-foreground"></i>
+                                    Credit Card
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="border-b border-border/50 hover:bg-muted/50 transition-colors" data-mock="true">
+                            <td class="py-4 px-2">
+                                <div class="font-medium text-foreground">Catherine Lee</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm bg-secondary text-secondary-foreground px-2 py-1 rounded inline-block">FNS</div>
+                            </td>
+                            <td class="py-4 px-2 text-foreground">120m</td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm text-foreground">14:00 - 16:00</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="font-semibold text-accent">RM46</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm text-foreground flex items-center">
+                                    <i class="fas fa-qrcode mr-1 text-muted-foreground"></i>
+                                    QR Code
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="border-b border-border/50 hover:bg-muted/50 transition-colors" data-mock="true">
+                            <td class="py-4 px-2">
+                                <div class="font-medium text-foreground">David Kim</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm bg-secondary text-secondary-foreground px-2 py-1 rounded inline-block">THC</div>
+                            </td>
+                            <td class="py-4 px-2 text-foreground">60m</td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm text-foreground">16:30 - 17:30</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="font-semibold text-accent">RM33</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm text-foreground flex items-center">
+                                    <i class="fas fa-money-bill mr-1 text-muted-foreground"></i>
+                                    Cash
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-muted/50 transition-colors" data-mock="true">
+                            <td class="py-4 px-2">
+                                <div class="font-medium text-foreground">Eva Chen</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm bg-secondary text-secondary-foreground px-2 py-1 rounded inline-block">HOM</div>
+                            </td>
+                            <td class="py-4 px-2 text-foreground">90m</td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm text-foreground">18:00 - 19:30</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="font-semibold text-accent">RM50</div>
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="text-sm text-foreground flex items-center">
+                                    <i class="fas fa-qrcode mr-1 text-muted-foreground"></i>
+                                    QR Code
+                                </div>
+                            </td>
+                        </tr>
+                        <!-- @END_MAP )) -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty state (when no records) -->
+            <div id="emptyState" class="hidden text-center py-12">
+                <div class="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-calendar-day text-2xl text-muted-foreground"></i>
+                </div>
+                <h3 class="text-lg font-medium text-foreground mb-2">No records yet today</h3>
+                <p class="text-muted-foreground">Add your first massage record to get started.</p>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: TodayRecords -->
+    </div>
+
+    <!-- @COMPONENT: SettlementModal -->
+    <div id="settlementModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-card rounded-2xl shadow-2xl w-full max-w-md slide-up">
+                <div class="p-6 border-b border-border">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-semibold text-foreground">End of Day Settlement</h3>
+                        <button id="closeSettlement" class="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center transition-colors">
+                            <i class="fas fa-times text-muted-foreground"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-muted-foreground mt-1" data-bind="currentDate">December 15, 2024</p>
+                </div>
+                
+                <div class="p-6 space-y-6">
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-muted rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-primary" data-bind="todayRecords.length">5</div>
+                            <div class="text-sm text-muted-foreground">Customers</div>
+                        </div>
+                        <div class="bg-muted rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-accent" data-bind="'RM' + totalSales">RM193</div>
+                            <div class="text-sm text-muted-foreground">Total Sales</div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Breakdown -->
+                    <div>
+                        <h4 class="font-medium text-foreground mb-3">Payment Method Breakdown</h4>
+                        <div class="space-y-3">
+                            <!-- @STATE: paymentBreakdown:object = {cash: 74, creditCard: 23, qrCode: 96} -->
+                            <div class="flex items-center justify-between p-3 bg-muted rounded-lg" data-mock="true">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                                        <i class="fas fa-money-bill text-accent-foreground text-sm"></i>
+                                    </div>
+                                    <span class="font-medium text-foreground">Cash</span>
+                                </div>
+                                <span class="font-semibold text-foreground" data-bind="'RM' + paymentBreakdown.cash">RM74</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-muted rounded-lg" data-mock="true">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                        <i class="fas fa-credit-card text-primary-foreground text-sm"></i>
+                                    </div>
+                                    <span class="font-medium text-foreground">Credit Card</span>
+                                </div>
+                                <span class="font-semibold text-foreground" data-bind="'RM' + paymentBreakdown.creditCard">RM23</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-muted rounded-lg" data-mock="true">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-secondary rounded-full flex items-center justify-center">
+                                        <i class="fas fa-qrcode text-secondary-foreground text-sm"></i>
+                                    </div>
+                                    <span class="font-medium text-foreground">QR Code</span>
+                                </div>
+                                <span class="font-semibold text-foreground" data-bind="'RM' + paymentBreakdown.qrCode">RM96</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex space-x-3">
+                        <button class="flex-1 bg-muted text-muted-foreground py-3 rounded-lg font-medium hover:bg-muted/80 transition-colors">
+                            Export Report
+                        </button>
+                        <button class="flex-1 bg-accent text-accent-foreground py-3 rounded-lg font-medium hover:bg-accent/90 transition-colors">
+                            Close Day
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SettlementModal -->
+
+    <script>
+        // TODO: Implement localStorage for data persistence
+        // TODO: Implement real-time price calculation based on pricing matrix
+        // TODO: Implement automatic timeout calculation (start time + duration)
+        // TODO: Implement daily records filtering and display
+        // TODO: Implement settlement summary calculation
+
+        (function() {
+            // Pricing matrix
+            const priceMatrix = {
+                30: { all: 13 },
+                60: { FR: 22, HS: 23, FNS: 25, BMT: 25, BAT: 27, DTM: 31, THC: 33, HOM: 34, PBA: 0, PBAC: 0 },
+                90: { FR: 30, HS: 32, FNS: 34, BMT: 34, BAT: 36, DTM: 41, THC: 48, HOM: 50, PBA: 60, PBAC: 65 },
+                120: { FR: 39, HS: 41, FNS: 46, BMT: 46, BAT: 48, DTM: 54, THC: 64, HOM: 66, PBA: 75, PBAC: 80 }
+            };
+
+            // DOM elements
+            const masseurSelect = document.getElementById('masseurSelect');
+            const customMasseurInput = document.getElementById('customMasseur');
+            const courseSelect = document.getElementById('courseSelect');
+            const durationButtons = document.querySelectorAll('.duration-btn');
+            const durationInput = document.getElementById('durationInput');
+            const startTimeInput = document.getElementById('startTime');
+            const endTimeDisplay = document.getElementById('endTime');
+            const priceDisplay = document.getElementById('calculatedPrice');
+            const settlementBtn = document.getElementById('settlementBtn');
+            const settlementModal = document.getElementById('settlementModal');
+            const closeSettlementBtn = document.getElementById('closeSettlement');
+            const recordForm = document.getElementById('recordForm');
+
+            // Handle masseur selection
+            masseurSelect.addEventListener('change', function() {
+                if (this.value === 'other') {
+                    customMasseurInput.classList.remove('hidden');
+                    customMasseurInput.focus();
+                } else {
+                    customMasseurInput.classList.add('hidden');
+                    customMasseurInput.value = '';
+                }
+            });
+
+            // Handle duration selection
+            durationButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active state from all buttons
+                    durationButtons.forEach(btn => {
+                        btn.classList.remove('border-primary', 'bg-primary/10', 'text-primary');
+                        btn.classList.add('border-border');
+                    });
+                    
+                    // Add active state to clicked button
+                    this.classList.remove('border-border');
+                    this.classList.add('border-primary', 'bg-primary/10', 'text-primary');
+                    
+                    // Set duration value
+                    const duration = this.dataset.duration;
+                    durationInput.value = duration;
+                    
+                    // Recalculate end time and price
+                    calculateEndTime();
+                    calculatePrice();
+                });
+            });
+
+            // Handle start time change
+            startTimeInput.addEventListener('change', calculateEndTime);
+            
+            // Handle course change
+            courseSelect.addEventListener('change', calculatePrice);
+
+            function calculateEndTime() {
+                const startTime = startTimeInput.value;
+                const duration = parseInt(durationInput.value);
+                
+                if (startTime && duration) {
+                    const [hours, minutes] = startTime.split(':').map(Number);
+                    const startMinutes = hours * 60 + minutes;
+                    const endMinutes = startMinutes + duration;
+                    
+                    const endHours = Math.floor(endMinutes / 60);
+                    const endMins = endMinutes % 60;
+                    
+                    const endTime = `${endHours.toString().padStart(2, '0')}:${endMins.toString().padStart(2, '0')}`;
+                    endTimeDisplay.textContent = endTime;
+                } else {
+                    endTimeDisplay.textContent = '--:--';
+                }
+            }
+
+            function calculatePrice() {
+                const course = courseSelect.value;
+                const duration = parseInt(durationInput.value);
+                
+                if (course && duration) {
+                    let price = 0;
+                    
+                    if (duration === 30) {
+                        price = priceMatrix[30].all;
+                    } else if (priceMatrix[duration] && priceMatrix[duration][course] !== undefined) {
+                        price = priceMatrix[duration][course];
+                    }
+                    
+                    priceDisplay.textContent = `RM${price}`;
+                } else {
+                    priceDisplay.textContent = 'RM --';
+                }
+            }
+
+            // Settlement modal handlers
+            settlementBtn.addEventListener('click', function() {
+                settlementModal.classList.remove('hidden');
+            });
+
+            closeSettlementBtn.addEventListener('click', function() {
+                settlementModal.classList.add('hidden');
+            });
+
+            // Close modal when clicking outside
+            settlementModal.addEventListener('click', function(e) {
+                if (e.target === settlementModal) {
+                    settlementModal.classList.add('hidden');
+                }
+            });
+
+            // Form submission handler
+            recordForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form data
+                const masseur = masseurSelect.value === 'other' ? customMasseurInput.value : masseurSelect.value;
+                const course = courseSelect.value;
+                const duration = durationInput.value;
+                const startTime = startTimeInput.value;
+                const endTime = endTimeDisplay.textContent;
+                const price = priceDisplay.textContent.replace('RM', '');
+                const paymentMethod = document.getElementById('paymentMethod').value;
+                
+                // Validate form
+                if (!masseur || !course || !duration || !startTime) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                
+                // TODO: Save to localStorage and update table
+                console.log('New record:', { masseur, course, duration, startTime, endTime, price, paymentMethod });
+                
+                // Reset form
+                recordForm.reset();
+                durationButtons.forEach(btn => {
+                    btn.classList.remove('border-primary', 'bg-primary/10', 'text-primary');
+                    btn.classList.add('border-border');
+                });
+                endTimeDisplay.textContent = '--:--';
+                priceDisplay.textContent = 'RM --';
+                customMasseurInput.classList.add('hidden');
+                
+                // Show success feedback
+                const submitBtn = recordForm.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-check mr-2"></i>Added Successfully!';
+                submitBtn.classList.remove('bg-primary');
+                submitBtn.classList.add('bg-accent');
+                
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.classList.remove('bg-accent');
+                    submitBtn.classList.add('bg-primary');
+                }, 2000);
+            });
+
+            // Set current time as default
+            const now = new Date();
+            const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            startTimeInput.value = currentTime;
+        })();
+    </script>
+</body>
+</html>
