@@ -7,6 +7,7 @@ import RecordsTable from "@/components/records-table";
 import SettlementModal from "@/components/settlement-modal";
 import StaffStatusPanel from "@/components/staff-status-panel";
 import ExpenseModal from "@/components/expense-modal";
+import StaffManagementModal from "@/components/staff-management-modal";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Calculator } from "lucide-react";
 
@@ -14,6 +15,7 @@ export default function Home() {
   const [todayRecords, setTodayRecords] = useState<MassageRecord[]>([]);
   const [isSettlementOpen, setIsSettlementOpen] = useState(false);
   const [isExpenseOpen, setIsExpenseOpen] = useState(false);
+  const [isStaffManagementOpen, setIsStaffManagementOpen] = useState(false);
   const [settlementData, setSettlementData] = useState<SettlementData>({
     totalCustomers: 0,
     totalSales: 0,
@@ -87,7 +89,15 @@ export default function Home() {
                 </p>
               </div>
             </div>
-            <div className="flex space-x-3">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsStaffManagementOpen(true)}
+                className="text-blue-600 border-blue-300 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-600 dark:hover:bg-blue-900/20"
+              >
+                👥 Manage Staff
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -127,6 +137,12 @@ export default function Home() {
         isOpen={isExpenseOpen}
         onClose={() => setIsExpenseOpen(false)}
         onExpenseAdded={loadTodayRecords}
+      />
+      
+      <StaffManagementModal
+        isOpen={isStaffManagementOpen}
+        onClose={() => setIsStaffManagementOpen(false)}
+        onStaffUpdated={loadTodayRecords}
       />
     </div>
   );
